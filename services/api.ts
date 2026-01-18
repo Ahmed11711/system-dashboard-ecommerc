@@ -1,162 +1,169 @@
-
+// services/api.ts
 import { Product, Order, Review, Article, Settings, Category, User } from '../types';
 
-const STORAGE_KEY = 'nexus_admin_db';
+const API_URL = 'http://localhost:8000/api/v1';
 
-interface Database {
-  products: Product[];
-  categories: Category[];
-  orders: Order[];
-  reviews: Review[];
-  articles: Article[];
-  users: User[];
-  settings: Settings;
+const headers = {
+  'Content-Type': 'application/json',
+  Accept: 'application/json',
+};
+
+async function handleResponse<T>(res: Response): Promise<T> {
+  const json = await res.json(); // ⚡ اقرأ body مرة واحدة
+  if (!res.ok) {
+    throw new Error(json.message || 'API Error');
+  }
+  console.log(json); // للتصحيح
+  return json;
 }
 
-const loadDb = (): Database => {
-  const data = localStorage.getItem(STORAGE_KEY);
-  if (data) return JSON.parse(data);
-  return {
-    products: [],
-    categories: [],
-    orders: [],
-    reviews: [],
-    articles: [],
-    users: [],
-    settings: {
-      logo: '',
-      favicon: '',
-      socialLinks: {},
-      businessName: 'Nexus Admin',
-      supportEmail: '',
-      paymentPhoneNumber: '',
-      address: '',
-      theme: {
-        primaryColor: '#4f46e5',
-        secondaryColor: '#0f172a'
-      }
-    }
-  };
-};
-
-const saveDb = (db: Database) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-};
-
 export class ApiService {
-  static async getProducts(): Promise<Product[]> {
-    return loadDb().products;
-  }
-  static async saveProduct(product: Product): Promise<void> {
-    const db = loadDb();
-    const index = db.products.findIndex(p => p.id === product.id);
-    if (index > -1) db.products[index] = product;
-    else db.products.push(product);
-    saveDb(db);
-  }
-  static async deleteProduct(id: string): Promise<void> {
-    const db = loadDb();
-    db.products = db.products.filter(p => p.id !== id);
-    saveDb(db);
-  }
-
-  static async getOrders(): Promise<Order[]> {
-    return loadDb().orders;
-  }
-  static async updateOrder(order: Order): Promise<void> {
-    const db = loadDb();
-    const index = db.orders.findIndex(o => o.id === order.id);
-    if (index > -1) db.orders[index] = order;
-    saveDb(db);
-  }
-
-  static async getReviews(): Promise<Review[]> {
-    return loadDb().reviews;
-  }
-  static async saveReview(review: Review): Promise<void> {
-    const db = loadDb();
-    const index = db.reviews.findIndex(r => r.id === review.id);
-    if (index > -1) db.reviews[index] = review;
-    else db.reviews.push(review);
-    saveDb(db);
-  }
-  static async updateReview(review: Review): Promise<void> {
-    const db = loadDb();
-    const index = db.reviews.findIndex(r => r.id === review.id);
-    if (index > -1) db.reviews[index] = review;
-    saveDb(db);
-  }
-  static async deleteReview(id: string): Promise<void> {
-    const db = loadDb();
-    db.reviews = db.reviews.filter(r => r.id !== id);
-    saveDb(db);
-  }
-
-  static async getArticles(): Promise<Article[]> {
-    return loadDb().articles;
-  }
-  static async saveArticle(article: Article): Promise<void> {
-    const db = loadDb();
-    const index = db.articles.findIndex(a => a.id === article.id);
-    if (index > -1) db.articles[index] = article;
-    else db.articles.push(article);
-    saveDb(db);
-  }
-  static async deleteArticle(id: string): Promise<void> {
-    const db = loadDb();
-    db.articles = db.articles.filter(a => a.id !== id);
-    saveDb(db);
-  }
-
-  static async getUsers(): Promise<User[]> {
-    return loadDb().users;
-  }
-  static async saveUser(user: User): Promise<void> {
-    const db = loadDb();
-    const index = db.users.findIndex(u => u.id === user.id);
-    if (index > -1) db.users[index] = user;
-    else db.users.push(user);
-    saveDb(db);
-  }
-  static async deleteUser(id: string): Promise<void> {
-    const db = loadDb();
-    db.users = db.users.filter(u => u.id !== id);
-    saveDb(db);
-  }
-
-  static async getCategories(): Promise<Category[]> {
-    return loadDb().categories;
-  }
-  static async saveCategory(category: Category): Promise<void> {
-    const db = loadDb();
-    const index = db.categories.findIndex(c => c.id === category.id);
-    if (index > -1) db.categories[index] = category;
-    else db.categories.push(category);
-    saveDb(db);
-  }
-  static async deleteCategory(id: string): Promise<void> {
-    const db = loadDb();
-    const isUsed = db.products.some(p => p.categoryId === id);
-    if (isUsed) throw new Error("Category cannot be deleted as it is assigned to one or more products.");
-    db.categories = db.categories.filter(c => c.id !== id);
-    saveDb(db);
-  }
-
-  static async getSettings(): Promise<Settings> {
-    return loadDb().settings;
-  }
-  static async updateSettings(settings: Settings): Promise<void> {
-    const db = loadDb();
-    db.settings = settings;
-    saveDb(db);
-  }
-
   static initialize() {
-    if (!localStorage.getItem(STORAGE_KEY)) {
-        fetch('mockData.json')
-          .then(res => res.json())
-          .then(data => saveDb(data))
-          .catch(() => {});
-    }
+    // ممكن تضيف هنا أي إعدادات عالمية إذا احتجت
+    return true;
+  }
+
+  /* ================= PRODUCTS ================= */
+  static async getProducts(): Promise<Product[]> {
+    const res = await fetch(`${API_URL}/products`);
+    return handleResponse<Product[]>(res);
+  }
+
+  static async saveProduct(product: Product): Promise<void> {
+    const isUpdate = !!product.id;
+    const res = await fetch(`${API_URL}/products${isUpdate ? `/${product.id}` : ''}`, {
+      method: isUpdate ? 'PUT' : 'POST',
+      headers,
+      body: JSON.stringify(product),
+    });
+    await handleResponse(res);
+  }
+
+  static async deleteProduct(id: string): Promise<void> {
+    const res = await fetch(`${API_URL}/products/${id}`, { method: 'DELETE', headers });
+    await handleResponse(res);
+  }
+
+  /* ================= ORDERS ================= */
+  static async getOrders(): Promise<Order[]> {
+    const res = await fetch(`${API_URL}/orders`);
+    return handleResponse<Order[]>(res);
+  }
+
+  static async updateOrder(order: Order): Promise<void> {
+    const res = await fetch(`${API_URL}/orders/${order.id}`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(order),
+    });
+    await handleResponse(res);
+  }
+
+  /* ================= REVIEWS ================= */
+  static async getReviews(): Promise<Review[]> {
+    const res = await fetch(`${API_URL}/reviews`);
+    return handleResponse<Review[]>(res);
+  }
+
+  static async saveReview(review: Review): Promise<void> {
+    const isUpdate = !!review.id;
+    const res = await fetch(`${API_URL}/reviews${isUpdate ? `/${review.id}` : ''}`, {
+      method: isUpdate ? 'PUT' : 'POST',
+      headers,
+      body: JSON.stringify(review),
+    });
+    await handleResponse(res);
+  }
+
+  static async deleteReview(id: string): Promise<void> {
+    const res = await fetch(`${API_URL}/reviews/${id}`, { method: 'DELETE', headers });
+    await handleResponse(res);
+  }
+
+  /* ================= ARTICLES ================= */
+  static async getArticles(): Promise<Article[]> {
+    const res = await fetch(`${API_URL}/articles`);
+    return handleResponse<Article[]>(res);
+  }
+
+  static async saveArticle(article: Article): Promise<void> {
+    const isUpdate = !!article.id;
+    const res = await fetch(`${API_URL}/articles${isUpdate ? `/${article.id}` : ''}`, {
+      method: isUpdate ? 'PUT' : 'POST',
+      headers,
+      body: JSON.stringify(article),
+    });
+    await handleResponse(res);
+  }
+
+  static async deleteArticle(id: string): Promise<void> {
+    const res = await fetch(`${API_URL}/articles/${id}`, { method: 'DELETE', headers });
+    await handleResponse(res);
+  }
+
+  /* ================= USERS ================= */
+  static async getUsers(): Promise<User[]> {
+    const res = await fetch(`${API_URL}/users`);
+    return handleResponse<User[]>(res);
+  }
+
+  static async saveUser(user: User): Promise<void> {
+    const isUpdate = !!user.id;
+    const res = await fetch(`${API_URL}/users${isUpdate ? `/${user.id}` : ''}`, {
+      method: isUpdate ? 'PUT' : 'POST',
+      headers,
+      body: JSON.stringify(user),
+    });
+    await handleResponse(res);
+  }
+
+  static async deleteUser(id: string): Promise<void> {
+    const res = await fetch(`${API_URL}/users/${id}`, { method: 'DELETE', headers });
+    await handleResponse(res);
+  }
+
+  /* ================= CATEGORIES ================= */
+  static async getCategories(): Promise<Category[]> {
+    const res = await fetch(`${API_URL}/categories`);
+    const json = await handleResponse<{ status: boolean; message: string; data: Category[] }>(res);
+    return json.data || [];
+  }
+
+  static async saveCategoryFormData(id: string | undefined, data: FormData): Promise<void> {
+  const res = await fetch(`${API_URL}/categories${id ? `/${id}` : ''}`, {
+    method: id ? "PUT" : "POST",
+    body: data, // مهم: لا تضيف headers عند استخدام FormData
+  });
+  await handleResponse(res);
+}
+
+  static async saveCategory(category: Category): Promise<void> {
+    const isUpdate = !!category.id;
+    const res = await fetch(`${API_URL}/categories${isUpdate ? `/${category.id}` : ''}`, {
+      method: isUpdate ? 'PUT' : 'POST',
+      headers,
+      body: JSON.stringify(category),
+    });
+    await handleResponse(res);
+  }
+
+  static async deleteCategory(id: string): Promise<void> {
+    const res = await fetch(`${API_URL}/categories/${id}`, { method: 'DELETE', headers });
+    await handleResponse(res);
+  }
+
+  /* ================= SETTINGS ================= */
+  static async getSettings(): Promise<Settings> {
+    const res = await fetch(`${API_URL}/settings`);
+    return handleResponse<Settings>(res);
+  }
+
+  static async updateSettings(settings: Settings): Promise<void> {
+    const res = await fetch(`${API_URL}/settings`, {
+      method: 'PUT',
+      headers,
+      body: JSON.stringify(settings),
+    });
+    await handleResponse(res);
   }
 }

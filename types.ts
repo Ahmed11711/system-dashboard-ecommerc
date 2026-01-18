@@ -17,14 +17,18 @@ export enum OrderStatus {
 
 export interface Category {
   id: string;
-  name: BilingualString;
+  name_en: string;
+  name_ar: string;
   image: string;
 }
 
+
 export interface Product {
   id: string;
-  name: BilingualString;
-  description: BilingualString;
+  name_en: BilingualString;
+  name_ar: BilingualString;
+  description_en: BilingualString;
+  description_ar: BilingualString;
   price: number;
   mainImage: string;
   additionalImages: string[];

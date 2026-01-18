@@ -1,0 +1,97 @@
+// src/components/BaseComponents/FullDynamic/DynamicForm.jsx
+import { useState, useEffect } from "react";
+import FormFieldRenderer from "./layout/FormFieldRenderer";
+
+export default function DynamicForm({
+  fields,
+  initialData = {},
+  onSubmit,
+  title,
+  isView = false,
+}) {
+  const [formData, setFormData] = useState(initialData);
+  const [errors, setErrors] = useState({});
+  const [generalError, setGeneralError] = useState("");
+
+useEffect(() => {
+  const newData = { ...initialData };
+
+  fields.forEach((field) => {
+     if (field.type === "file" && field.multiple && typeof newData[field.key] === "string") {
+      try {
+        newData[field.key] = JSON.parse(newData[field.key]);
+      } catch (e) {
+        newData[field.key] = [];
+      }
+    }
+  });
+
+  setFormData(newData);
+}, [initialData, fields]);
+
+  const handleChange = (key, value) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+    setErrors((prev) => {
+      const newErrors = { ...prev };
+      delete newErrors[key];
+      return newErrors;
+    });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    const result = await onSubmit(formData);
+
+    if (result && result.error) {
+      setErrors(result.error);
+      setGeneralError("Please correct the highlighted fields.");
+      const firstErrorKey = Object.keys(result.error)[0];
+      const element = document.querySelector(`[name="${firstErrorKey}"]`);
+      if (element) element.scrollIntoView({ behavior: "smooth", block: "center" });
+    } else {
+      setErrors({});
+      setGeneralError("");
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 p-8">
+      <form
+        onSubmit={handleSubmit}
+        className="max-w-4xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl p-10 border border-gray-100 space-y-6 transition-all"
+      >
+        <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">{title}</h2>
+
+        {generalError && (
+          <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-sm">
+            {generalError}
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {fields.map((field) => (
+            <FormFieldRenderer
+              key={field.key}
+              field={field}
+              value={formData[field.key]}
+              onChange={handleChange}
+              error={errors[field.key]}
+              disabled={isView}
+            />
+          ))}
+        </div>
+
+        {!isView && (
+          <div className="flex justify-center mt-8">
+            <button
+              type="submit"
+              className="bg-gradient-to-r from-indigo-500 to-blue-600 text-white py-3 px-8 rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200"
+            >
+              Save Changes
+            </button>
+          </div>
+        )}
+      </form>
+    </div>
+  );
+}
