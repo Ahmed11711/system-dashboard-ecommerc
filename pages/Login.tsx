@@ -20,7 +20,7 @@ const LoginPage: React.FC<LoginProps> = ({ onLogin }) => {
 
     // ✅ بيانات تسجيل ثابتة
     const validEmail = "admin@admin.com";
-    const validPassword = "14516141516";
+    const validPassword = "141516141516";
 
     if (email === validEmail && password === validPassword) {
       // توليد توكن عشوائي
