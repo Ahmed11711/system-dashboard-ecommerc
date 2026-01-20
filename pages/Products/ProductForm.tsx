@@ -51,8 +51,11 @@ export default function ProductForm({ mode = "create" }) {
       key: "categoryId",
       label: "Category",
       required: 1,
-      type: "integer",
+      type: "select",
       isString: false,
+      optionsEndpoint: "categories", // 🔹 endpoint لجلب الفئات
+      optionLabelKey: "name_en", // 🔹 الاسم المعروض في الـ dropdown
+      optionValueKey: "id", // 🔹 القيمة التي سيتم حفظها
     },
 
     // 🔹 Stock
@@ -92,9 +95,9 @@ export default function ProductForm({ mode = "create" }) {
 
     // 🔹 Video URL
     {
-      key: "videoUrl",
-      label: "Video URL",
-      placeholder: "https://youtube.com/...",
+      key: "sizes",
+      label: "sizes",
+      placeholder: "sizes",
       type: "text",
       isString: true,
     },

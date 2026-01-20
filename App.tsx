@@ -130,6 +130,19 @@ const App: React.FC = () => {
               <Route path="view/:id" element={<OrderForm mode="view" />} />
             </Route>
             // products Routes End
+            <Route path="/users">
+              <Route index element={<UserList />} />
+              <Route path="create" element={<UserForm mode="create" />} />
+              <Route path="edit/:id" element={<UserForm mode="edit" />} />
+              <Route path="view/:id" element={<UserForm mode="view" />} />
+            </Route>
+            // products Routes End // products Routes End
+            <Route path="/reviews">
+              <Route index element={<ReviewList />} />
+              <Route path="create" element={<ReviewForm mode="create" />} />
+              <Route path="edit/:id" element={<ReviewForm mode="edit" />} />
+              <Route path="view/:id" element={<ReviewForm mode="view" />} />
+            </Route>
             {/* <Route path="/products/new" element={<CategoryForm />} /> */}
             {/* <Route path="/categories/edit/:id" element={<CategoryForm />} /> */}
             <Route path="/orders" element={<OrderList />} />

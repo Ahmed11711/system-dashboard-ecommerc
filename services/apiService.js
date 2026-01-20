@@ -1,7 +1,7 @@
 // src/services/apiService.js
 import axios from "axios";
 
-const BASE_URL = "http://127.0.0.1:8000/api/v1";
+const BASE_URL = "https://ecommerc.zayamrock.com/api/v1";
 
 const api = axios.create({
   baseURL: BASE_URL,
@@ -53,6 +53,16 @@ export const updateItem = async (endpoint, id, data) => {
   } : {});
 };
 
+
+export const updateItemnew = async (endpoint, id, data) => {
+  const isFormData = data instanceof FormData;
+
+  return api.put(`/${endpoint}/${id}`, data, isFormData ? {
+    headers: {
+      "Content-Type": "multipart/form-data",
+    },
+  } : {});
+};
 // 🔴 Delete
 export const deleteItem = async (endpoint, id) => {
   return api.delete(`/${endpoint}/${id}`);

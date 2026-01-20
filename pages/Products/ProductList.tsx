@@ -13,6 +13,8 @@ export default function ProductList() {
       label: "ID",
       isString: false,
     },
+    { key: "category.name_en", label: "Category", isString: true },
+
     {
       key: "name_en",
       label: "Name (EN)",

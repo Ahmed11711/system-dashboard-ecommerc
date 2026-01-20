@@ -14,6 +14,11 @@ export default function TableComponent({ headers, data = [], onEdit, onDelete, o
 
   const closeModal = () => setModalImage(null);
 
+  // 🔹 helper للوصول للـ nested path
+  const getValueByPath = (obj, path) => {
+    return path.split(".").reduce((acc, key) => acc && acc[key], obj);
+  };
+
   return (
     <>
       {/* Modal */}
@@ -58,20 +63,24 @@ export default function TableComponent({ headers, data = [], onEdit, onDelete, o
           <tbody className="bg-white divide-y divide-gray-200">
             {rows.map((row) => (
               <tr key={row.id} className="hover:bg-gray-50">
-                {headers.map((header) => (
-                  <td key={header.key} className="px-4 py-2 text-sm text-gray-700">
-                    {header.type === "img" && row[header.key] ? (
-                      <img
-                        src={row[header.key]}
-                        alt={header.label}
-                        className="w-12 h-12 object-cover rounded-full cursor-pointer border border-gray-300"
-                        onClick={() => handleImageClick(row[header.key])}
-                      />
-                    ) : (
-                      row[header.key]?.toString() || "-"
-                    )}
-                  </td>
-                ))}
+                {headers.map((header) => {
+                  const value = getValueByPath(row, header.key);
+
+                  return (
+                    <td key={header.key} className="px-4 py-2 text-sm text-gray-700">
+                      {header.type === "img" && value ? (
+                        <img
+                          src={value}
+                          alt={header.label}
+                          className="w-12 h-12 object-cover rounded-full cursor-pointer border border-gray-300"
+                          onClick={() => handleImageClick(value)}
+                        />
+                      ) : (
+                        value?.toString() || "-"
+                      )}
+                    </td>
+                  );
+                })}
                 <td className="px-4 py-2 space-x-2">
                   {onView && (
                     <button

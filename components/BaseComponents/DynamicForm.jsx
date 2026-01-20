@@ -1,4 +1,3 @@
-// src/components/BaseComponents/FullDynamic/DynamicForm.jsx
 import { useState, useEffect } from "react";
 import FormFieldRenderer from "./layout/FormFieldRenderer";
 
@@ -13,21 +12,16 @@ export default function DynamicForm({
   const [errors, setErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
 
-useEffect(() => {
-  const newData = { ...initialData };
-
-  fields.forEach((field) => {
-     if (field.type === "file" && field.multiple && typeof newData[field.key] === "string") {
-      try {
-        newData[field.key] = JSON.parse(newData[field.key]);
-      } catch (e) {
-        newData[field.key] = [];
+  useEffect(() => {
+    const newData = { ...initialData };
+    fields.forEach((field) => {
+      if (field.type === "file" && field.multiple && typeof newData[field.key] === "string") {
+        try { newData[field.key] = JSON.parse(newData[field.key]); } 
+        catch (e) { newData[field.key] = []; }
       }
-    }
-  });
-
-  setFormData(newData);
-}, [initialData, fields]);
+    });
+    setFormData(newData);
+  }, [initialData, fields]);
 
   const handleChange = (key, value) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -55,15 +49,17 @@ useEffect(() => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-blue-50 p-8">
+    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-blue-50 to-purple-50 p-8">
       <form
         onSubmit={handleSubmit}
-        className="max-w-4xl mx-auto bg-white/95 backdrop-blur-md rounded-2xl shadow-xl p-10 border border-gray-100 space-y-6 transition-all"
+        className="max-w-5xl mx-auto bg-white/80 backdrop-blur-md rounded-3xl shadow-2xl p-10 border border-gray-100 space-y-8 transition-all duration-500"
       >
-        <h2 className="text-3xl font-bold text-gray-800 mb-8 text-center">{title}</h2>
+        <h2 className="text-4xl font-extrabold text-gray-800 mb-8 text-center tracking-wide drop-shadow-sm">
+          {title}
+        </h2>
 
         {generalError && (
-          <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-sm">
+          <div className="bg-red-50 border border-red-400 text-red-700 px-4 py-3 rounded-lg text-sm animate-fade-in">
             {generalError}
           </div>
         )}
@@ -85,7 +81,7 @@ useEffect(() => {
           <div className="flex justify-center mt-8">
             <button
               type="submit"
-              className="bg-gradient-to-r from-indigo-500 to-blue-600 text-white py-3 px-8 rounded-xl shadow-lg hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-200"
+              className="bg-gradient-to-r from-indigo-500 to-purple-600 text-white py-3 px-12 rounded-2xl shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95 transition-all duration-300 text-lg font-semibold tracking-wide"
             >
               Save Changes
             </button>

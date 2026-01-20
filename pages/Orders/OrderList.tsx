@@ -15,6 +15,12 @@ export default function OrderList() {
       key: "customerFirstName",
       label: "customerFirstName",
     },
+
+    {
+      key: "walletPhone",
+      label: "Customer Phone",
+      isString: false,
+    },
     {
       key: "customerEmail",
       label: "Customer Email",

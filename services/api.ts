@@ -1,7 +1,7 @@
 // services/api.ts
 import { Product, Order, Review, Article, Settings, Category, User } from '../types';
 
-const API_URL = 'http://localhost:8000/api/v1';
+const API_URL = 'https://ecommerc.zayamrock.com/api/v1';
 
 const headers = {
   'Content-Type': 'application/json',

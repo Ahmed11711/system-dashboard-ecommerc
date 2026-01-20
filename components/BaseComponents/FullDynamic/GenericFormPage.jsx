@@ -20,35 +20,43 @@ useEffect(() => {
   }
 }, [endpoint, id, mode]);
 
-  const handleSubmit = async (data) => {
-    const formData = new FormData();
+const handleSubmit = async (data) => {
+  const formData = new FormData();
 
-    Object.keys(data).forEach((key) => {
-      const value = data[key];
-      if (value instanceof File) {
-        formData.append(key, value);
-      } else if (value !== undefined && value !== null) {
-        formData.append(key, value);
-      }
-    });
+  Object.keys(data).forEach((key) => {
+    const value = data[key];
 
-    if (mode === "edit") formData.append("_method", "PUT");
-
-    try {
-      if (mode === "create") {
-        await createItem(endpoint, formData);
-        showToast("✅ Created successfully!", "success");
-      } else if (mode === "edit" && id) {
-        await updateItem(endpoint, id, formData);
-        showToast("✅ Updated successfully!", "success");
-      }
-      navigate(`/${endpoint}`);
-    } catch (error) {
-      console.error("Error saving data:", error);
-      if (error.response?.data?.error) return { error: error.response.data.error };
-      showToast("❌ Something went wrong!", "error");
+    if (value instanceof File) {
+      // ملف واحد
+      formData.append(key, value);
+    } else if (Array.isArray(value) && value[0] instanceof File) {
+      // أكثر من ملف
+      value.forEach((file) => {
+        formData.append(`${key}[]`, file);
+      });
+    } else if (value !== undefined && value !== null) {
+      formData.append(key, value);
     }
-  };
+  });
+
+  if (mode === "edit") formData.append("_method", "PUT");
+
+  try {
+    if (mode === "create") {
+      await createItem(endpoint, formData);
+      showToast("✅ Created successfully!", "success");
+    } else if (mode === "edit" && id) {
+      await updateItem(endpoint, id, formData);
+      showToast("✅ Updated successfully!", "success");
+    }
+    navigate(`/${endpoint}`);
+  } catch (error) {
+    console.error("Error saving data:", error);
+    if (error.response?.data?.error) return { error: error.response.data.error };
+    showToast("❌ Something went wrong!", "error");
+  }
+};
+
 
   const showToast = (message, type = "success") => {
     const bgColor = type === "success" ? "bg-green-600" : type === "error" ? "bg-red-600" : "bg-gray-700";
