@@ -90,7 +90,23 @@ export const TRANSLATIONS = {
     viewer: "Viewer",
     active: "Active",
     inactive: "Inactive",
-    user_name: "Full Name"
+    user_name: "Full Name",
+    invalid_credentials: "Invalid email or password",
+    loading: "Loading...",
+    reset_password: "Reset Password",
+    create_password: "Create Password",
+    password_confirmation: "Confirm Password",
+    password_reset_success: "Password reset successful",
+    password_create_success: "Password created successfully",
+    back_to_login: "Back to Login",
+    send_reset_link: "Send Reset Link",
+    reset_link_sent: "Reset link sent to your email",
+    token: "Token",
+    new_password: "New Password",
+    submit: "Submit",
+    otp: "OTP Code",
+    otp_placeholder: "Enter the code from your email",
+    change_email: "Change email"
   },
   ar: {
     dashboard: "لوحة التحكم",
@@ -182,6 +198,22 @@ export const TRANSLATIONS = {
     viewer: "مشاهد",
     active: "نشط",
     inactive: "غير نشط",
-    user_name: "الاسم الكامل"
+    user_name: "الاسم الكامل",
+    invalid_credentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
+    loading: "جاري التحميل...",
+    reset_password: "إعادة تعيين كلمة المرور",
+    create_password: "إنشاء كلمة مرور",
+    password_confirmation: "تأكيد كلمة المرور",
+    password_reset_success: "تم إعادة تعيين كلمة المرور بنجاح",
+    password_create_success: "تم إنشاء كلمة المرور بنجاح",
+    back_to_login: "العودة لتسجيل الدخول",
+    send_reset_link: "إرسال رابط إعادة التعيين",
+    reset_link_sent: "تم إرسال رابط إعادة التعيين إلى بريدك الإلكتروني",
+    token: "الرمز",
+    new_password: "كلمة المرور الجديدة",
+    submit: "إرسال",
+    otp: "رمز التحقق",
+    otp_placeholder: "أدخل الرمز المرسل إلى بريدك",
+    change_email: "تغيير البريد"
   }
 };

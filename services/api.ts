@@ -3,24 +3,117 @@ import { Product, Order, Review, Article, Settings, Category, User } from '../ty
 
 const API_URL = 'https://ecommerc.zayamrock.com/api/v1';
 
-const headers = {
-  'Content-Type': 'application/json',
-  Accept: 'application/json',
+const getHeaders = (includeAuth = false) => {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Accept: 'application/json',
+  };
+  
+  if (includeAuth) {
+    const token = localStorage.getItem('authToken') || localStorage.getItem('token');
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  }
+  
+  return headers;
 };
+
+const headers = getHeaders();
 
 async function handleResponse<T>(res: Response): Promise<T> {
   const json = await res.json(); // ⚡ اقرأ body مرة واحدة
   if (!res.ok) {
-    throw new Error(json.message || 'API Error');
+    // Handle Laravel validation errors
+    if (json.errors) {
+      const errorMessages = Object.values(json.errors).flat();
+      throw new Error(errorMessages.join(', ') || json.message || 'Validation Error');
+    }
+    throw new Error(json.message || json.error || 'API Error');
   }
-  console.log(json); // للتصحيح
-  return json;
+  // Handle Laravel success response structure
+  if (json.data !== undefined) {
+    return json.data as T;
+  }
+  return json as T;
+}
+
+export interface LoginResponse {
+  token: string;
+  user?: any;
+  message?: string;
+}
+
+export interface PasswordResetResponse {
+  message: string;
+  status: boolean;
 }
 
 export class ApiService {
   static initialize() {
     // ممكن تضيف هنا أي إعدادات عالمية إذا احتجت
     return true;
+  }
+
+  /* ================= AUTHENTICATION ================= */
+  static async login(email: string, password: string): Promise<LoginResponse> {
+    const res = await fetch(`${API_URL}/login_admin`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ email, password }),
+    });
+    
+    const json = await res.json();
+    if (!res.ok) {
+      // Handle Laravel validation errors
+      if (json.errors) {
+        const errorMessages = Object.values(json.errors).flat();
+        throw new Error(errorMessages.join(', ') || json.message || 'Login failed');
+      }
+      throw new Error(json.message || json.error || 'Login failed');
+    }
+    
+    // Handle Laravel response structure (token might be in data or directly in response)
+    const data: LoginResponse = json.data || json;
+    
+    // Store token if provided
+    if (data.token) {
+      localStorage.setItem('authToken', data.token);
+      localStorage.setItem('token', data.token); // Also store as 'token' for apiService.js compatibility
+    }
+    
+    return data;
+  }
+
+  /** Send OTP to email. On success, user should go to reset-password with email. */
+  static async forgotPassword(email: string): Promise<PasswordResetResponse> {
+    const res = await fetch(`${API_URL}/forgot-password`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ email }),
+    });
+    return handleResponse<PasswordResetResponse>(res);
+  }
+
+  /** Reset password using OTP received by email. */
+  static async resetPassword(email: string, otp: string, password: string, passwordConfirmation: string): Promise<PasswordResetResponse> {
+    const res = await fetch(`${API_URL}/reset-password`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ 
+        email, 
+        otp, 
+        password, 
+        password_confirmation: passwordConfirmation 
+      }),
+    });
+    return handleResponse<PasswordResetResponse>(res);
+  }
+
+  static logout(): void {
+    localStorage.removeItem('authToken');
+    localStorage.removeItem('token');
+    localStorage.removeItem('isLoggedIn');
   }
 
   /* ================= PRODUCTS ================= */

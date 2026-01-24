@@ -1,6 +1,8 @@
 import React, { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { useLanguage } from "../contexts/LanguageContext";
 import { TRANSLATIONS } from "../constants";
+import { ApiService } from "../services/api";
 
 interface LoginProps {
   onLogin: (token: string) => void;
@@ -8,27 +10,33 @@ interface LoginProps {
 
 const LoginPage: React.FC<LoginProps> = ({ onLogin }) => {
   const { language, setLanguage } = useLanguage();
+  const navigate = useNavigate();
   const t = TRANSLATIONS[language];
   const isRtl = language === "ar";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    // ✅ بيانات تسجيل ثابتة
-    const validEmail = "admin@admin.com";
-    const validPassword = "141516141516";
-
-    if (email === validEmail && password === validPassword) {
-      // توليد توكن عشوائي
-      const token = Math.random().toString(36).substring(2, 18);
-      localStorage.setItem("authToken", token);
-      onLogin(token);
-    } else {
-      setError("Invalid email or password");
+    try {
+      const response = await ApiService.login(email, password);
+      
+      if (response.token) {
+        localStorage.setItem("isLoggedIn", "true");
+        onLogin(response.token);
+      } else {
+        setError(response.message || t.invalid_credentials || "Invalid email or password");
+      }
+    } catch (err: any) {
+      setError(err.message || t.invalid_credentials || "Invalid email or password");
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -101,10 +109,21 @@ const LoginPage: React.FC<LoginProps> = ({ onLogin }) => {
 
           <button
             type="submit"
-            className="w-full bg-primary-600 hover:bg-primary-700 text-white font-black py-4 rounded-xl shadow-lg shadow-primary-500/30 transition-all hover:-translate-y-0.5"
+            disabled={loading}
+            className="w-full bg-primary-600 hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed text-white font-black py-4 rounded-xl shadow-lg shadow-primary-500/30 transition-all hover:-translate-y-0.5"
           >
-            {t.sign_in}
+            {loading ? t.loading || "Loading..." : t.sign_in}
           </button>
+
+          <div className="text-center mt-4">
+            <button
+              type="button"
+              onClick={() => navigate("/forgot-password")}
+              className="text-sm text-primary-600 hover:text-primary-700 font-bold"
+            >
+              {t.forgot_password}
+            </button>
+          </div>
         </form>
 
         <div className="mt-8 flex justify-center gap-4">

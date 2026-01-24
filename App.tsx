@@ -18,6 +18,8 @@ import ArticleForm from "./pages/Articles/ArticleForm";
 import UserList from "./pages/Users/UserList";
 import UserForm from "./pages/Users/UserForm";
 import LoginPage from "./pages/Login";
+import ForgotPasswordPage from "./pages/ForgotPassword";
+import ResetPasswordPage from "./pages/ResetPassword";
 import { ApiService } from "./services/api";
 
 /**
@@ -78,15 +80,22 @@ const App: React.FC = () => {
   };
 
   const handleLogout = () => {
+    ApiService.logout();
     setIsLoggedIn(false);
-    localStorage.removeItem("isLoggedIn");
   };
 
   if (!isLoggedIn) {
     return (
       <LanguageProvider>
         <ThemeInitializer />
-        <LoginPage onLogin={handleLogin} />
+        <HashRouter>
+          <Routes>
+            <Route path="/login" element={<LoginPage onLogin={handleLogin} />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="*" element={<LoginPage onLogin={handleLogin} />} />
+          </Routes>
+        </HashRouter>
       </LanguageProvider>
     );
   }
